@@ -1,0 +1,44 @@
+# Environment Variables and Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python Virtual Environment
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Database Files
+*.db
+*.sqlite
+*.sqlite3
+
+# RAG Storage
+storage/chroma/
+storage/uploads/
+
+# Model Cache
+.cache/
+huggingface_cache/
+
+# Logs
+*.log
+logs/
+
+# Frontend Dependencies
+node_modules/
+dist/
+build/
+.next/
+
+# IDE Configuration
+.vscode/
+.idea/

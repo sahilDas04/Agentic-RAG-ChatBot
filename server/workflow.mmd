@@ -1,0 +1,36 @@
+﻿---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	retrieve_documents(retrieve_documents)
+	grade_relevance(grade_relevance)
+	rewrite_query(rewrite_query)
+	generate_answer(generate_answer)
+	verify_answer(verify_answer)
+	retry_generation(retry_generation)
+	finalize_answer(finalize_answer)
+	fallback_response(fallback_response)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> retrieve_documents;
+	generate_answer -.-> fallback_response;
+	generate_answer -.-> verify_answer;
+	grade_relevance -.-> fallback_response;
+	grade_relevance -.-> generate_answer;
+	grade_relevance -.-> rewrite_query;
+	retrieve_documents -.-> fallback_response;
+	retrieve_documents -.-> grade_relevance;
+	retry_generation --> generate_answer;
+	rewrite_query -.-> fallback_response;
+	rewrite_query -.-> retrieve_documents;
+	verify_answer -.-> fallback_response;
+	verify_answer -.-> finalize_answer;
+	verify_answer -.-> retry_generation;
+	fallback_response --> __end__;
+	finalize_answer --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+

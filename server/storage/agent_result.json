@@ -1,0 +1,118 @@
+{
+    "question": "How do I prepare a chocolate cake?",
+    "final_query": "step by step homemade chocolate cake baking guide",
+    "document_id": null,
+    "answer": "I could not find sufficient information in the uploaded documents to answer your question. Please try rephrasing your question or uploading a relevant document.",
+    "sources": [],
+    "status": "fallback",
+    "grounded": false,
+    "relevant": false,
+    "total_chunks": 0,
+    "retrieval_retries": 2,
+    "generation_retries": 0,
+    "execution_trace": [
+        {
+            "node": "retrieve_documents",
+            "message": "Retrieved 0 chunks.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:48.331762+00:00",
+            "duration_ms": 11356.75,
+            "details": {
+                "query": "How do I prepare a chocolate cake?",
+                "total_chunks": 0,
+                "has_context": false
+            }
+        },
+        {
+            "node": "grade_relevance",
+            "message": "Context is insufficient.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:48.336271+00:00",
+            "duration_ms": 0.04,
+            "details": {
+                "relevant": false,
+                "reason": "No relevant chunks were retrieved."
+            }
+        },
+        {
+            "node": "rewrite_query",
+            "message": "Search query rewritten.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:52.778784+00:00",
+            "duration_ms": 4437.53,
+            "details": {
+                "previous_query": "How do I prepare a chocolate cake?",
+                "rewritten_query": "chocolate cake recipe baking instructions",
+                "retry": 1
+            }
+        },
+        {
+            "node": "retrieve_documents",
+            "message": "Retrieved 0 chunks.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:52.842401+00:00",
+            "duration_ms": 63.79,
+            "details": {
+                "query": "chocolate cake recipe baking instructions",
+                "total_chunks": 0,
+                "has_context": false
+            }
+        },
+        {
+            "node": "grade_relevance",
+            "message": "Context is insufficient.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:52.844423+00:00",
+            "duration_ms": 0.03,
+            "details": {
+                "relevant": false,
+                "reason": "No relevant chunks were retrieved."
+            }
+        },
+        {
+            "node": "rewrite_query",
+            "message": "Search query rewritten.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:55.509282+00:00",
+            "duration_ms": 2662.05,
+            "details": {
+                "previous_query": "chocolate cake recipe baking instructions",
+                "rewritten_query": "step by step homemade chocolate cake baking guide",
+                "retry": 2
+            }
+        },
+        {
+            "node": "retrieve_documents",
+            "message": "Retrieved 0 chunks.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:55.539042+00:00",
+            "duration_ms": 28.53,
+            "details": {
+                "query": "step by step homemade chocolate cake baking guide",
+                "total_chunks": 0,
+                "has_context": false
+            }
+        },
+        {
+            "node": "grade_relevance",
+            "message": "Context is insufficient.",
+            "status": "success",
+            "timestamp": "2026-12-15T06:12:55.539042+00:00",
+            "duration_ms": 0.03,
+            "details": {
+                "relevant": false,
+                "reason": "No relevant chunks were retrieved."
+            }
+        },
+        {
+            "node": "fallback_response",
+            "message": "Retrieval retries exhausted.",
+            "status": "fallback",
+            "timestamp": "2026-12-15T06:12:55.541061+00:00",
+            "duration_ms": 0.02,
+            "details": {}
+        }
+    ],
+    "execution_time_ms": 18572.39,
+    "error": null
+}
