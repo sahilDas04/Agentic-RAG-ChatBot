@@ -32,106 +32,11 @@ Basic RAG pipelines typically retrieve context and generate an answer in a singl
 
 ## Architecture
 
-```---
-title: Agentic RAG - Intelligent Document Question Answering
-config:
-  theme: base
-  flowchart:
-    curve: basis
-    nodeSpacing: 45
-    rankSpacing: 65
-    padding: 20
-    htmlLabels: true
-  themeVariables:
-    fontFamily: "Inter, Arial, sans-serif"
-    fontSize: "15px"
-    background: "#ffffff"
-    lineColor: "#64748b"
-    edgeLabelBackground: "#ffffff"
-  themeCSS: |
-    .flowchartTitleText {
-      font-size: 32px !important;
-      font-weight: 800 !important;
-      fill: #000000 !important;
-    }
-    .edgeLabel, .edgeLabel p, .edgeLabel span {
-      font-weight: 600 !important;
-    }
----
-flowchart TD
-    %% ENTRY POINT
-    __start__(["START<br/>User Question"])
+<h2>Agentic Workflow</h2>
 
-    %% DOCUMENT RETRIEVAL
-    retrieve_documents["Retrieve Documents<br/>Semantic Vector Search"]
-    grade_relevance{"Grade Relevance<br/>Is the context relevant?"}
-    rewrite_query["Rewrite Query<br/>Improve Search Intent"]
-
-    %% ANSWER GENERATION
-    generate_answer["Generate Answer<br/>Context-Aware LLM"]
-    verify_answer{"Verify Answer<br/>Is the answer grounded?"}
-    retry_generation["Retry Generation<br/>Refine the Response"]
-
-    %% RESPONSE HANDLING
-    finalize_answer["Finalize Answer<br/>Verified Response"]
-    fallback_response["Fallback Response<br/>Safe Alternative"]
-    __end__(["END<br/>Return Response"])
-
-    %% RETRIEVAL WORKFLOW
-    __start__ --> retrieve_documents
-    retrieve_documents -->|"Context Available"| grade_relevance
-    retrieve_documents -.->|"Retrieval Failed"| fallback_response
-
-    %% RELEVANCE EVALUATION
-    grade_relevance -->|"Relevant Context"| generate_answer
-    grade_relevance -->|"Irrelevant - Retry Available"| rewrite_query
-    grade_relevance -.->|"Fallback Required"| fallback_response
-
-    %% QUERY REWRITING LOOP
-    rewrite_query -->|"Improved Query"| retrieve_documents
-    rewrite_query -.->|"Rewrite Failed or Limit Reached"| fallback_response
-
-    %% ANSWER GENERATION
-    generate_answer -->|"Answer Generated"| verify_answer
-    generate_answer -.->|"Generation Failed"| fallback_response
-
-    %% ANSWER VERIFICATION
-    verify_answer -->|"Grounded Answer"| finalize_answer
-    verify_answer -->|"Not Grounded - Retry Available"| retry_generation
-    verify_answer -.->|"Verification Fallback"| fallback_response
-
-    %% GENERATION RETRY LOOP
-    retry_generation -->|"Regenerate Answer"| generate_answer
-
-    %% TERMINATION
-    finalize_answer --> __end__
-    fallback_response --> __end__
-
-    %% PROFESSIONAL COLOR PALETTE
-    classDef terminal fill:#0f172a,stroke:#334155,stroke-width:2px,color:#ffffff,font-weight:bold,font-size:17px
-    classDef retrieval fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a,font-size:17px
-    classDef decision fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f,font-size:17px
-    classDef generation fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95,font-size:17px
-    classDef retry fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12,font-size:17px
-    classDef success fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d,font-size:17px
-    classDef failure fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d,font-size:17px
-
-    %% APPLY STYLES
-    class __start__,__end__ terminal
-    class retrieve_documents retrieval
-    class grade_relevance,verify_answer decision
-    class generate_answer generation
-    class rewrite_query,retry_generation retry
-    class finalize_answer success
-    class fallback_response failure
-
-    %% CONNECTION STYLING
-    linkStyle default stroke:#64748b,stroke-width:1.8px
-    linkStyle 2,5,7,9,12 stroke:#dc2626,stroke-width:1.8px,stroke-dasharray:5 5
-    linkStyle 4,6,11,13 stroke:#ea580c,stroke-width:2px
-    linkStyle 10,14 stroke:#16a34a,stroke-width:2.5px
-```
-
+<p align="center">
+  <img src="server/Agentic_Workflow.png" alt="Agentic Workflow" width="400" height="600">
+</p>
 The graph preserves the original ten nodes and sixteen connections. Edge labels summarize the intended routing; the implementation in `app/agents/edges.py` is authoritative.
 
 ## Getting started
