@@ -32,8 +32,6 @@ Basic RAG pipelines typically retrieve context and generate an answer in a singl
 
 ## Architecture
 
-<h2>Agentic Workflow</h2>
-
 <p align="center">
   <img src="server/Agentic_Workflow.png" alt="Agentic Workflow" width="400" height="600">
 </p>
