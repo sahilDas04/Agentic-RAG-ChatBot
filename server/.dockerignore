@@ -1,0 +1,43 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Private environment variables
+.env
+.env.*
+
+# Local storage
+storage/
+model-cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Git
+.git/
+.gitignore
+
+# Development files
+tests/
+.vscode/
+.idea/
+
+# Documentation
+README.md
+
+# Logs
+*.log
+
+# Test documents
+integration_test.txt
+
+# Operating system
+.DS_Store
+Thumbs.db
