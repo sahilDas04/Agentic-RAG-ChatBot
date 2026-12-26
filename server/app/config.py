@@ -1,6 +1,4 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Literal
-from pydantic import SecretStr, model_validator
 
 class Settings(BaseSettings):
 
@@ -43,83 +41,5 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
-
-    # Production environment
-    ENVIRONMENT: Literal[
-        "development",
-        "production",
-        "testing"
-    ] = "development"
-
-    HOST: str = "0.0.0.0"
-
-    PORT: int = 8000
-
-    LOG_LEVEL: str = "INFO"
-
-
-    # CORS configuration
-    CORS_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ]
-
-
-    # API security
-    API_AUTH_ENABLED: bool = False
-
-    API_ACCESS_TOKEN: SecretStr = SecretStr("")
-
-    # Rate limiting
-    RATE_LIMIT_ENABLED: bool = True
-
-    DEFAULT_RATE_LIMIT: str = "120/minute"
-
-    CHAT_RATE_LIMIT: str = "10/minute"
-
-    UPLOAD_RATE_LIMIT: str = "5/minute"
-
-    @model_validator(mode="after")
-    def validate_production_settings(self):
-
-        if self.ENVIRONMENT == "production":
-
-            if self.DEBUG:
-                raise ValueError(
-                    "DEBUG must be False in production."
-                )
-
-            if not self.API_AUTH_ENABLED:
-                raise ValueError(
-                    "API authentication must be enabled."
-                )
-
-            token = self.API_ACCESS_TOKEN.get_secret_value()
-
-            if len(token) < 32:
-                raise ValueError(
-                    "Production API token must contain "
-                    "at least 32 characters."
-                )
-
-            if not self.CORS_ORIGINS:
-                raise ValueError(
-                    "Production CORS origins are required."
-                )
-
-            if "*" in self.CORS_ORIGINS:
-                raise ValueError(
-                    "Wildcard CORS origins are not allowed."
-                )
-
-            if not all(
-                origin.startswith("https://")
-                for origin in self.CORS_ORIGINS
-            ):
-                raise ValueError(
-                    "Production origins must use HTTPS."
-                )
-
-        return self
 
 settings = Settings()

@@ -1,10 +1,6 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
 from app.config import settings
 from app.database.database import init_db
 from app.routes import (
@@ -12,192 +8,54 @@ from app.routes import (
     chat,
     documents
 )
-from app.core.security import (
-    APIAuthenticationMiddleware
-)
-from app.core.rate_limit import limiter
-from app.core.logging import (
-    configure_logging,
-    logger
-)
-from app.core.middleware import (
-    SecurityHeadersMiddleware,
-    RequestLoggingMiddleware
-)
-from app.core.storage import initialize_storage
+
 
 # Application lifespan
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    configure_logging()
-
-    logger.info("Application starting.")
-
-    initialize_storage()
-
     init_db()
 
-    logger.info("Database initialized.")
+    print("Database initialized successfully.")
 
     yield
 
-    logger.info("Application shutting down.")
-
 
 # FastAPI application
-
 app = FastAPI(
-
     title=settings.APP_NAME,
-
     version=settings.APP_VERSION,
-
+    description=(
+        "Agentic RAG - Intelligent "
+        "Document Assistant"
+    ),
     debug=settings.DEBUG,
-
-    lifespan=lifespan,
-
-    docs_url=(
-        "/docs"
-        if settings.ENVIRONMENT != "production"
-        else None
-    ),
-
-    redoc_url=(
-        "/redoc"
-        if settings.ENVIRONMENT != "production"
-        else None
-    ),
-
-    openapi_url=(
-        "/openapi.json"
-        if settings.ENVIRONMENT != "production"
-        else None
-    )
-
+    lifespan=lifespan
 )
 
 
-# Rate limiting
-
-app.state.limiter = limiter
-
-app.add_exception_handler(
-
-    RateLimitExceeded,
-
-    _rate_limit_exceeded_handler
-
-)
-
+# CORS configuration
 app.add_middleware(
-    SlowAPIMiddleware
-)
-
-
-# Authentication
-
-app.add_middleware(
-    APIAuthenticationMiddleware
-)
-
-
-# Request logging
-
-app.add_middleware(
-    RequestLoggingMiddleware
-)
-
-
-# Security headers
-
-app.add_middleware(
-    SecurityHeadersMiddleware
-)
-
-
-# CORS — register last
-
-app.add_middleware(
-
     CORSMiddleware,
 
-    allow_origins=settings.CORS_ORIGINS,
-
-    allow_credentials=False,
-
-    allow_methods=[
-        "GET",
-        "POST",
-        "DELETE",
-        "OPTIONS"
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
     ],
 
-    allow_headers=[
-        "Authorization",
-        "Content-Type"
-    ],
-
-    expose_headers=[
-        "X-Request-ID",
-        "X-Process-Time-MS"
-    ]
-
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
-
-
-# Global exception handling
-
-@app.exception_handler(Exception)
-async def global_exception_handler(
-    request: Request,
-    exc: Exception
-):
-
-    request_id = getattr(
-        request.state,
-        "request_id",
-        "unknown"
-    )
-
-    logger.error(
-
-        "Unhandled application error | id=%s",
-
-        request_id,
-
-        exc_info=(
-            type(exc),
-            exc,
-            exc.__traceback__
-        )
-
-    )
-
-    return JSONResponse(
-
-        status_code=500,
-
-        content={
-            "detail": "An internal server error occurred.",
-            "request_id": request_id
-        }
-
-    )
 
 
 # Register API routers
-
 app.include_router(upload.router)
-
 app.include_router(chat.router)
-
 app.include_router(documents.router)
 
 
 # Root endpoint
-
 @app.get("/", tags=["System"])
 def root():
 
@@ -209,7 +67,6 @@ def root():
 
 
 # Health endpoint
-
 @app.get("/health", tags=["System"])
 def health_check():
 
@@ -221,7 +78,6 @@ def health_check():
 
 
 # Configuration endpoint
-
 @app.get("/api/config", tags=["System"])
 def get_config():
 

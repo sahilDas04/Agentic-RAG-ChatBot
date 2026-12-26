@@ -22,17 +22,6 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
     "sentence-transformers>=6.3.0",
-    "slowapi>=0.1.10",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.56.0",
 ]
-
-[dependency-groups]
-dev = [
-    "httpx>=0.29.0",
-    "pytest>=9.2.0",
-]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
