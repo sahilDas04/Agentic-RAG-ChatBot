@@ -1,0 +1,32 @@
+﻿# Machine Learning Reference
+
+## Random Forest
+
+Random Forest is a supervised ensemble learning
+algorithm that combines multiple decision trees.
+
+It uses bootstrap sampling and random feature
+selection to improve model diversity.
+
+## Logistic Regression
+
+Logistic Regression is a supervised learning
+algorithm commonly used for classification.
+
+It estimates probabilities using a logistic function.
+
+## K-Means
+
+K-Means is an unsupervised clustering algorithm.
+
+It groups observations into clusters based on
+their distance from cluster centroids.
+
+## Retrieval Augmented Generation
+
+RAG combines document retrieval with language
+model generation.
+
+An agentic RAG system can evaluate retrieved
+information, rewrite queries and verify whether
+generated answers are grounded in the context.

@@ -1,0 +1,38 @@
+﻿# Machine Learning Fundamentals
+
+## Random Forest
+
+Random Forest is an ensemble learning algorithm
+that combines multiple decision trees.
+
+### Advantages
+
+- Reduces overfitting.
+- Supports classification and regression.
+- Handles complex datasets.
+
+### Algorithm Comparison
+
+| Algorithm | Learning Type | Main Use |
+|-----------|---------------|----------|
+| Random Forest | Supervised | Classification |
+| K-Means | Unsupervised | Clustering |
+| Linear Regression | Supervised | Prediction |
+
+### Python Example
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+model = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+```
+
+Random Forest combines predictions from multiple
+decision trees to improve model performance.

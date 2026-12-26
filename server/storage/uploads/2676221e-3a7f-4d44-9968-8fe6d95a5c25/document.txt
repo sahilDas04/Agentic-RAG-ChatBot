@@ -1,0 +1,17 @@
+Introduction to Machine Learning
+
+Machine Learning is a branch of Artificial Intelligence
+that enables computers to learn from data without being
+explicitly programmed.
+
+Supervised Learning uses labelled datasets to train models.
+
+Unsupervised Learning identifies hidden patterns in
+unlabelled datasets.
+
+Random Forest is an ensemble learning algorithm that
+combines multiple decision trees to improve prediction
+accuracy and reduce overfitting.
+
+Linear Regression is a supervised learning algorithm
+used to predict continuous numerical values.
