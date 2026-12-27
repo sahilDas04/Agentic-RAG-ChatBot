@@ -43,6 +43,12 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
+    
+    # Supabase Cloud Configuration
+    SUPABASE_URL: str = ""
+    SUPABASE_SECRET_KEY: SecretStr = SecretStr("")
+    SUPABASE_BUCKET: str = "documents"
+    SUPABASE_DATABASE_URL: SecretStr = SecretStr("")
 
     # Production environment
     ENVIRONMENT: Literal[
