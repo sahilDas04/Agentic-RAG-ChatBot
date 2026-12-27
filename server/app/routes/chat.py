@@ -2,7 +2,8 @@ import logging
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException
+    HTTPException,
+    Request
 )
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -21,6 +22,8 @@ from app.schemas.chat import (
     ChatHistoryResponse
 )
 from app.agents.graph import get_agentic_rag
+from app.config import settings
+from app.core.rate_limit import limiter
 
 
 router = APIRouter(
@@ -137,14 +140,15 @@ def get_workflow():
 # Execute Agentic RAG
 
 @router.post("", response_model=ChatResponse)
-def chat(request: ChatRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.CHAT_RATE_LIMIT)
+def chat(request: Request, payload: ChatRequest, db: Session = Depends(get_db)):
 
     # Validate selected document
-    if request.document_id:
+    if payload.document_id:
 
         document = db.get(
             DocumentModel,
-            request.document_id
+            payload.document_id
         )
 
         if document is None:
@@ -162,7 +166,7 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
             )
 
     # Prevent retrieval during incomplete deletion
-    if request.document_id is None:
+    if payload.document_id is None:
 
         unavailable_document = db.scalar(
             select(DocumentModel.id)
@@ -178,11 +182,11 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
             )
 
     # Validate existing session
-    if request.session_id:
+    if payload.session_id:
 
         session = db.get(
             ChatSession,
-            request.session_id
+            payload.session_id
         )
 
         if session is None:
@@ -205,15 +209,15 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
         agent = get_agentic_rag()
 
         result = agent.run(
-            question=request.question,
-            document_id=request.document_id
+            question=payload.question,
+            document_id=payload.document_id
         )
 
         # Create session when needed
         if session is None:
 
             session = ChatSession(
-                title=request.question[:60]
+                title=payload.question[:60]
             )
 
             db.add(session)
@@ -222,14 +226,14 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
 
         elif session.title == "New Chat":
 
-            session.title = request.question[:60]
+            session.title = payload.question[:60]
 
         # Save user message
         user_message = ChatMessage(
             session_id=session.id,
-            document_id=request.document_id,
+            document_id=payload.document_id,
             role="user",
-            content=request.question
+            content=payload.question
         )
 
         db.add(user_message)
@@ -240,7 +244,7 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
         # Save assistant message
         assistant_message = ChatMessage(
             session_id=session.id,
-            document_id=request.document_id,
+            document_id=payload.document_id,
             role="assistant",
 
             content=result["answer"],

@@ -42,3 +42,7 @@ build/
 # IDE Configuration
 .vscode/
 .idea/
+
+# Backend persistent storage
+server/storage/
+server/model-cache/
