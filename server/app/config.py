@@ -70,6 +70,20 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173"
     ]
 
+    # Embedding Provider Configuration
+    EMBEDDING_PROVIDER: str = "huggingface"
+
+    # Gemini Embedding Configuration
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GEMINI_EMBEDDING_DIMENSIONS: int = 768
+    GEMINI_EMBEDDING_BATCH_SIZE: int = 16
+    GEMINI_EMBEDDING_MAX_RETRIES: int = 2
+    GEMINI_EMBEDDING_TIMEOUT: int = 60
+
+    # Gemini Embedding Task Types
+    GEMINI_DOCUMENT_TASK_TYPE: str = "RETRIEVAL_DOCUMENT"
+    GEMINI_QUERY_TASK_TYPE: str = "RETRIEVAL_QUERY"
+
 
     # API security
     API_AUTH_ENABLED: bool = False
@@ -84,6 +98,16 @@ class Settings(BaseSettings):
     CHAT_RATE_LIMIT: str = "10/minute"
 
     UPLOAD_RATE_LIMIT: str = "5/minute"
+
+    # Gemini Retrieval Configuration
+    GEMINI_SIMILARITY_THRESHOLD: float = 0.70
+
+    # Vector Database Provider
+    VECTOR_STORE_PROVIDER: str = "chroma"
+
+    # PostgreSQL pgvector Configuration
+    PGVECTOR_DIMENSIONS: int = 768
+    PGVECTOR_DISTANCE_METRIC: str = "cosine"
 
     @model_validator(mode="after")
     def validate_production_settings(self):
