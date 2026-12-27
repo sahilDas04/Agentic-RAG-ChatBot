@@ -1,35 +1,53 @@
-from getpass import getpass
-
-import psycopg
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 from app.config import settings
 
 
-url = make_url(
-    settings.SUPABASE_DATABASE_URL.get_secret_value()
-)
+def main():
+    url = make_url(
+        settings.SUPABASE_DATABASE_URL.get_secret_value()
+    )
 
-password = getpass("Enter your Supabase database password: ")
+    url = url.set(
+        drivername="postgresql+psycopg"
+    )
 
-try:
-    with psycopg.connect(
-        host=url.host,
-        port=url.port or 5432,
-        dbname="postgres",
-        user=url.username,
-        password=password,
-        sslmode="require",
-        connect_timeout=15,
-    ) as connection:
+    url = url.update_query_dict({
+        "sslmode": "require"
+    })
 
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1")
+    engine = create_engine(
+        url,
+        pool_pre_ping=True,
+        connect_args={
+            "connect_timeout": 15
+        },
+    )
+
+    try:
+        with engine.connect() as connection:
+            result = connection.execute(
+                text("SELECT 1")
+            )
 
             print("Database connection successful!")
-            print("Result:", cursor.fetchone())
+            print("Result:", result.scalar())
 
-except psycopg.OperationalError as error:
-    print("Connection failed:")
-    print(str(error).replace(password, "[REDACTED]")
-          if password else str(error))
+            version = connection.execute(
+                text("SELECT version()")
+            )
+
+            print("Database version:", version.scalar())
+
+    except Exception as error:
+        print("Database connection failed.")
+        print("Error type:", type(error).__name__)
+        raise SystemExit(1) from None
+
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    main()
