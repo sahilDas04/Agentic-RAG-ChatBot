@@ -6,9 +6,11 @@ ENV UV_LINK_MODE=copy \
 
 WORKDIR /app
 
+# Install UV
 COPY --from=ghcr.io/astral-sh/uv:latest \
     /uv /uvx /bin/
 
+# Install lightweight cloud dependencies
 COPY pyproject.toml uv.lock ./
 
 RUN uv sync \
@@ -21,10 +23,14 @@ RUN uv sync \
 # Stage 2: Lightweight runtime image
 FROM python:3.11-slim-bookworm
 
+# Production environment configuration
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH" \
     PORT=10000 \
+    ENVIRONMENT=production \
+    DEBUG=false \
+    API_AUTH_ENABLED=true \
     DATABASE_PROVIDER=postgresql \
     EMBEDDING_PROVIDER=gemini \
     VECTOR_STORE_PROVIDER=pgvector \
@@ -33,16 +39,20 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+# Install system dependencies
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        ca-certificates \
        libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# Copy lightweight Python environment
 COPY --from=builder /app/.venv /app/.venv
 
+# Copy backend application
 COPY app ./app
 
+# Create non-root application user
 RUN groupadd --system appuser \
     && useradd --system \
        --gid appuser \
@@ -53,6 +63,8 @@ RUN groupadd --system appuser \
 
 USER appuser
 
+# Expose application port
 EXPOSE 10000
 
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --no-access-log"]
+# Enforce production security and start FastAPI
+CMD ["sh", "-c", "export ENVIRONMENT=production DEBUG=false API_AUTH_ENABLED=true; python -c 'import sys; from app.config import settings; print(\"Environment:\", settings.ENVIRONMENT, \"Authentication:\", settings.API_AUTH_ENABLED, \"Debug:\", settings.DEBUG, flush=True); sys.exit(0 if settings.ENVIRONMENT == \"production\" and settings.API_AUTH_ENABLED and not settings.DEBUG and len(settings.API_ACCESS_TOKEN.get_secret_value()) >= 32 else \"Unsafe cloud security configuration\")' && exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --no-access-log"]
