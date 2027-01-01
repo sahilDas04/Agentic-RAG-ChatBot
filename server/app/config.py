@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+﻿from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal
 from pydantic import SecretStr, model_validator
 
@@ -108,6 +108,29 @@ class Settings(BaseSettings):
     # PostgreSQL pgvector Configuration
     PGVECTOR_DIMENSIONS: int = 768
     PGVECTOR_DISTANCE_METRIC: str = "cosine"
+    # PostgreSQL Vector Store Configuration
+    PGVECTOR_INSERT_BATCH_SIZE: int = 100
+
+    # Database Provider Configuration
+    DATABASE_PROVIDER: str = "sqlite"
+    DOCUMENT_PROCESSOR_ENABLED: bool = False
+
+    # PostgreSQL Connection Pool Configuration
+    POSTGRES_POOL_SIZE: int = 2
+    POSTGRES_MAX_OVERFLOW: int = 1
+    POSTGRES_POOL_TIMEOUT: int = 30
+    POSTGRES_POOL_RECYCLE: int = 300
+    POSTGRES_CONNECT_TIMEOUT: int = 15
+
+    # Document Storage Provider
+    STORAGE_PROVIDER: str = "local"
+
+    # Supabase Storage Configuration
+    SUPABASE_STORAGE_PREFIX: str = "uploads"
+
+    # Document Failure Recovery
+    DOCUMENT_RECOVERY_MIN_AGE_MINUTES: int=60
+    DOCUMENT_RECOVERY_BATCH_SIZE: int = 20
 
     @model_validator(mode="after")
     def validate_production_settings(self):

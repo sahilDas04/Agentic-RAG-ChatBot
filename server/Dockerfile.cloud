@@ -1,0 +1,58 @@
+# Stage 1: Install cloud dependencies
+FROM python:3.11-slim-bookworm AS builder
+
+ENV UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+
+WORKDIR /app
+
+COPY --from=ghcr.io/astral-sh/uv:latest \
+    /uv /uvx /bin/
+
+COPY pyproject.toml uv.lock ./
+
+RUN uv sync \
+    --locked \
+    --no-default-groups \
+    --no-install-project \
+    --no-cache
+
+
+# Stage 2: Lightweight runtime image
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/app/.venv/bin:$PATH" \
+    PORT=10000 \
+    DATABASE_PROVIDER=postgresql \
+    EMBEDDING_PROVIDER=gemini \
+    VECTOR_STORE_PROVIDER=pgvector \
+    STORAGE_PROVIDER=supabase \
+    DOCUMENT_PROCESSOR_ENABLED=true
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       ca-certificates \
+       libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/.venv /app/.venv
+
+COPY app ./app
+
+RUN groupadd --system appuser \
+    && useradd --system \
+       --gid appuser \
+       --create-home appuser \
+    && mkdir -p /app/storage/uploads \
+                /app/storage/chroma \
+    && chown -R appuser:appuser /app/storage
+
+USER appuser
+
+EXPOSE 10000
+
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --no-access-log"]
