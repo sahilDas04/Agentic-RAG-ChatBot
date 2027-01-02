@@ -1,6 +1,6 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-
+import AccessGate from "./components/AccessGate";
 import {
   QueryClient,
   QueryClientProvider
@@ -55,7 +55,9 @@ createRoot(
 
       <QueryClientProvider client={queryClient}>
 
-        <App />
+        <AccessGate>
+          <App />
+        </AccessGate>
 
         <Toaster
           position="top-right"
