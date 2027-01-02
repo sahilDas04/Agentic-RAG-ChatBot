@@ -324,6 +324,33 @@ Tests that call Gemini may require a valid API key and network access. Use mocks
 - Review authentication, authorization, upload validation, rate limiting and data isolation before public deployment.
 - The current design uses LLM-based grading; it may still make mistakes.
 
+## Cloud Embedding Layer
+
+The application includes a lightweight Gemini embedding
+implementation prepared for Supabase pgvector integration.
+
+### Highlights
+
+- 768-dimensional Gemini embeddings
+- Lazy embedding provider selection
+- L2 vector normalization
+- Calibrated similarity threshold of 0.70
+- PostgreSQL pgvector integration testing
+- Batch embedding generation
+- Controlled API retry handling
+- 123 successful regression tests
+- 92 successful offline tests
+- 79.69 MiB isolated embedding initialization memory
+
+The cloud embedding layer is validated. Permanent cloud
+database integration and deployment are in progress.
+
+For architecture, configuration, testing instructions,
+benchmark results and implementation details, see:
+
+[Cloud Embedding Documentation](docs/CLOUD_EMBEDDINGS.md)
+
+
 ## Roadmap
 
 - [x] Document ingestion and semantic retrieval

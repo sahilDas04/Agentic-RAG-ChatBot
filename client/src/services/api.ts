@@ -1,11 +1,14 @@
+
 import axios from "axios"
 
+import {
+  API_BASE_URL,
+  getAccessToken,
+} from "./api-auth";
 
 const api = axios.create({
 
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    "http://127.0.0.1:8000",
+  baseURL: API_BASE_URL,
 
   timeout: 300000,
 
@@ -14,6 +17,41 @@ const api = axios.create({
   }
 
 })
+
+// API authentication request interceptor
+
+api.interceptors.request.use((config) => {
+
+  const token = getAccessToken();
+
+  const baseURL = new URL(
+    config.baseURL || API_BASE_URL,
+    window.location.origin
+  );
+
+  const requestURL = new URL(
+    config.url || "",
+    baseURL
+  );
+
+  const allowedOrigin = new URL(
+    API_BASE_URL,
+    window.location.origin
+  ).origin;
+
+  if (token && requestURL.origin === allowedOrigin) {
+
+    config.headers.set(
+      "Authorization",
+      `Bearer ${token}`
+    );
+
+  }
+
+  return config;
+
+});
+
 
 // FastAPI error response
 
@@ -31,6 +69,7 @@ interface APIErrorResponse {
   detail?: string | ValidationError[]
 
 }
+
 
 // Extract readable error message
 

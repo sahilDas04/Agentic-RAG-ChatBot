@@ -1,10 +1,8 @@
 import logging
-import shutil
-from pathlib import Path
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException
+    HTTPException,
 )
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -12,21 +10,37 @@ from app.database.database import get_db
 from app.database.models import DocumentModel
 from app.schemas.documents import (
     DocumentResponse,
-    DocumentDeleteResponse
+    DocumentDeleteResponse,
 )
-from app.services.vector_store import (
-    get_vector_store_service
+from app.services.document_deletion import (
+    DocumentDeletionService,
+    DocumentDeletionError,
+    DocumentNotFoundError,
+    DocumentBusyError,
+)
+from app.utils.document_paths import (
+    DocumentPathError,
+)
+from app.utils.provider_config import (
+    ProviderConfigurationError,
 )
 
-
-router = APIRouter(prefix="/api/documents", tags=["Documents"])
+router = APIRouter(
+    prefix="/api/documents",
+    tags=["Documents"],
+)
 
 logger = logging.getLogger(__name__)
 
 
 # Get all documents
-@router.get("", response_model=list[DocumentResponse])
-def get_documents(db: Session = Depends(get_db)):
+@router.get(
+    "",
+    response_model=list[DocumentResponse],
+)
+def get_documents(
+    db: Session = Depends(get_db),
+):
 
     statement = select(
         DocumentModel
@@ -38,87 +52,126 @@ def get_documents(db: Session = Depends(get_db)):
 
 
 # Get single document
-@router.get("/{document_id}", response_model=DocumentResponse)
-def get_document(document_id: str, db: Session = Depends(get_db)):
+@router.get(
+    "/{document_id}",
+    response_model=DocumentResponse,
+)
+def get_document(
+    document_id: str,
+    db: Session = Depends(get_db),
+):
 
     document = db.get(
         DocumentModel,
-        document_id
+        document_id,
     )
 
     if document is None:
 
         raise HTTPException(
             status_code=404,
-            detail="Document not found."
+            detail="Document not found.",
         )
 
     return document
 
 
 # Delete document
-@router.delete("/{document_id}", response_model=DocumentDeleteResponse)
-def delete_document(document_id: str, db: Session = Depends(get_db)):
+@router.delete(
+    "/{document_id}",
+    response_model=DocumentDeleteResponse,
+)
+def delete_document(
+    document_id: str,
+    db: Session = Depends(get_db),
+):
 
+    # Check existence before initializing providers.
     document = db.get(
         DocumentModel,
-        document_id
+        document_id,
     )
 
     if document is None:
 
         raise HTTPException(
             status_code=404,
-            detail="Document not found."
+            detail="Document not found.",
         )
 
     try:
 
-        # Mark document as unavailable
-        document.status = "deleting"
-
-        db.commit()
-
-        # Delete vectors
-        vector_store = get_vector_store_service()
-
-        deleted_chunks = vector_store.delete_document(
-            document_id
+        service = DocumentDeletionService(
+            db=db
         )
 
-        # Delete uploaded document directory
-        file_directory = Path(
-            document.file_path
-        ).parent
-
-        if file_directory.exists():
-
-            shutil.rmtree(file_directory)
-
-        # Delete SQLite record
-        db.delete(document)
-
-        db.commit()
-
-        return {
-            "message": "Document deleted successfully.",
-            "document_id": document_id,
-            "deleted_chunks": deleted_chunks
-        }
-
-    except Exception as error:
-
-        db.rollback()
-
-        logger.exception(
-            "Document deletion failed: %s",
-            document_id
+        return service.delete_document(
+            document_id=document_id,
         )
+
+    except DocumentNotFoundError:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        ) from None
+
+    except DocumentBusyError:
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Document is currently unavailable "
+                "for deletion."
+            ),
+        ) from None
+
+    except ProviderConfigurationError:
+
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Document deletion service "
+                "is unavailable."
+            ),
+        ) from None
+
+    except DocumentPathError:
+
+        logger.error(
+            "Unsafe document path rejected: id=%s",
+            document_id,
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Document storage path could "
+                "not be validated."
+            ),
+        ) from None
+
+    except DocumentDeletionError:
 
         raise HTTPException(
             status_code=500,
             detail=(
                 "Document deletion failed. "
                 "Please retry deletion."
-            )
-        ) from error
+            ),
+        ) from None
+
+    except Exception as error:
+
+        db.rollback()
+
+        logger.error(
+            "Unexpected deletion failure: id=%s type=%s",
+            document_id,
+            type(error).__name__,
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Document deletion failed.",
+        ) from None

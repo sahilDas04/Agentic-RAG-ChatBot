@@ -4,6 +4,7 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from app.config import settings
 from app.services.embeddings import get_embedding_service
+from app.utils.vector_store_utils import resolve_document_scope
 
 class VectorStoreService:
     def __init__(self, persist_directory: str | None=None, collection_name: str | None=None):
@@ -78,24 +79,59 @@ class VectorStoreService:
             filter=metadata_filter
         )
 
-    def similarity_search_with_score(self, query: str, k: int | None=None, document_id: str | None=None) -> list[tuple[Document, float]]:
-        if not query.strip():
-            raise ValueError("Query cannot be empty...")
+    def similarity_search_with_score(
+        self,
+        query: str,
+        k: int | None = None,
+        document_id: str | None = None,
+        allowed_document_ids: list[str] | None = None,
+    ) -> list[tuple[Document, float]]:
+
+        if not isinstance(query, str) or not query.strip():
+
+            raise ValueError(
+                "Query cannot be empty."
+            )
 
         k = settings.TOP_K if k is None else k
 
         if k <= 0:
-            raise ValueError("k must be greater than zero.")
 
-        metadata_filter = (
-            {"document_id": document_id}
-            if document_id else None
+            raise ValueError(
+                "k must be greater than zero."
+            )
+
+        scope = resolve_document_scope(
+            document_id=document_id,
+            allowed_document_ids=allowed_document_ids,
         )
+
+        if scope == []:
+
+            return []
+
+        if scope is None:
+
+            metadata_filter = None
+
+        elif len(scope) == 1:
+
+            metadata_filter = {
+                "document_id": scope[0]
+            }
+
+        else:
+
+            metadata_filter = {
+                "document_id": {
+                    "$in": scope
+                }
+            }
 
         return self.vector_store.similarity_search_with_score(
             query=query,
             k=k,
-            filter=metadata_filter
+            filter=metadata_filter,
         )
 
     def get_document_chunks(self, document_id: str) -> dict:

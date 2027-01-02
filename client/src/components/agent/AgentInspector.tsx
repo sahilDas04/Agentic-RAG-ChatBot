@@ -63,13 +63,7 @@ import {
 } from "@/components/chat/SourceCard"
 
 
-export function AgentInspector() {
-
-  // ==========================================
-  // Zustand state
-  // ==========================================
-
-  const WorkflowGraph = lazy(() =>
+const WorkflowGraph = lazy(() =>
 
   import("@/components/agent/WorkflowGraph")
 
@@ -81,6 +75,9 @@ export function AgentInspector() {
 
   )
 
+export function AgentInspector() {
+
+  // Zustand state
   const activeSessionId = useAppStore(
 
     (state) => state.activeSessionId
@@ -100,10 +97,7 @@ export function AgentInspector() {
   )
 
 
-  // ==========================================
   // Conversation history
-  // ==========================================
-
   const history = useChatHistory(activeSessionId)
 
   const messages = history.data?.messages ?? []
@@ -137,10 +131,7 @@ export function AgentInspector() {
     latestAssistantMessage
 
 
-  // ==========================================
   // Find corresponding original question
-  // ==========================================
-
   const messageIndex = selectedMessage
 
     ? messages.findIndex(
@@ -167,10 +158,7 @@ export function AgentInspector() {
     : null
 
 
-  // ==========================================
   // Render
-  // ==========================================
-
   return (
 
     <aside className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background">
